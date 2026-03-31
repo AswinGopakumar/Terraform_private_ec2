@@ -26,16 +26,10 @@ This Terraform project provisions a basic AWS networking setup with:
 - Destroy Infrastructure
 `terraform destroy`
 
-##  Notes
-1. Why does the NAT Gateway go in the public subnet?
-
-A) It needs a path to the internet via the IGW. That path only exists in the public subnet's route table.
-
-2. State in Terraform: 
-A file that maps your config to real-world resources. Terraform uses it to know what exists, what changed, and what to create/destroy.
-
-3.  What happens if you rename a resource local name in Terraform?
-A) Terraform destroys the old resource and creates a new one. It does not rename in place.
-
-4. What is depends_on for?
-A) Explicit dependency declaration for cases where Terraform can't infer the dependency automatically from resource references.
+##  Design Decisions
+- Why EC2 is in the private subnet
+Placing the EC2 instance in a private subnet prevents direct inbound access from the internet. This reduces the attack surface and follows a security-first approach where access must be explicitly controlled (e.g., via bastion host, VPN, or load balancer).
+- Why NAT Gateway is in the public subnet
+The NAT Gateway must be able to communicate with the internet, which requires a route through an Internet Gateway. Only public subnets have this route, so the NAT Gateway must reside there to forward outbound traffic from private resources.
+- What would be added in a production setup
+A production system would introduce high availability, better access control, and scalability. This includes distributing resources across multiple availability zones, adding load balancing, implementing secure access patterns, and managing infrastructure state remotely. 
